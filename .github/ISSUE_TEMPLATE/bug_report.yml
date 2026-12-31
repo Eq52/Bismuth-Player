@@ -19,7 +19,7 @@ body:
     attributes:
       label: 版本
       description: 在「设置 → 关于」中可查看当前版本
-      placeholder: 例如 9.8.5.1
+      placeholder: 例如 9.8.6
     validations:
       required: true
 
@@ -77,7 +77,7 @@ body:
     id: local_source
     attributes:
       label: 源地址是否本地或内网
-      description: 9.8.1 起，localhost / 127.x / 192.168.x 等本地或内网地址不走 CORS 代理
+      description: 网页端走公网 CORS 代理时，localhost / 127.x / 192.168.x 等本地或内网地址会直连；桌面版与 CORS 版由内置本地代理转发（能访问内网）
       options:
         - 是，本地或内网地址（如 127.0.0.1、192.168.x.x）
         - 否，公网地址

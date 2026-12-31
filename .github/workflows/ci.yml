@@ -38,3 +38,6 @@ jobs:
 
       - name: Build (includes type check)
         run: npm run build
+
+      - name: Build offline single-file bundle
+        run: npm run build:offline

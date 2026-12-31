@@ -7,7 +7,7 @@ English｜[简体中文](README-zh.md)
 ---
 
 > NOTE: 
-> We have set new update goals and will continue releasing updates in my spare time outside of study. Starting with **V9.5.0**, we have for the first time introduced a Windows version that includes built‑in [PyCorsLocalProxy](https://github.com/Eq52/PyCorsLocalProxy). If you need a reliable cross‑origin solution, you can use either the [Android version with built‑in local CORS service](https://github.com/Eq52/Bismuth-Player/releases/download/v9.8.5/Bismuth_9.8.5_CORS.apk) or the new [Windows version](https://github.com/Eq52/Bismuth-Player/releases/download/v9.5.0/Bismuth-V9.5.0.exe). The Windows build currently stays at V9.5.0 and lags behind the Web / Android builds. 
+> We have set new update goals and will continue releasing updates in my spare time outside of study. If you need a reliable cross‑origin solution, use the [Android version with built‑in local CORS service](https://github.com/Eq52/Bismuth-Player/releases/download/v9.8.6/Bismuth_9.8.6_CORS.apk) or the [Windows desktop build](https://github.com/Eq52/Bismuth-Player/releases/download/v9.8.6/Bismuth.exe), both ship a built‑in local proxy and work out of the box. 
 
 ---
 

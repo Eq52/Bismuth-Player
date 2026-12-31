@@ -1,7 +1,7 @@
 {
   "name": "bismuth-player",
   "private": true,
-  "version": "9.8.5",
+  "version": "9.8.6",
   "description": "Bismuth — 基于苹果CMS的纯前端影视播放器（React + Vite + hls.js），配套桌面壳 Bismuth Desktop 免配置 CORS",
   "author": "Eq52",
   "license": "Apache-2.0",
@@ -24,6 +24,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:offline": "tsc -b && BISMUTH_OFFLINE=1 vite build && node scripts/build-offline.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",

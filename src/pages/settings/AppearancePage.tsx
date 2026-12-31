@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/services/ThemeContext';
 import { toast } from '@/hooks/use-toast';
+import { copyText } from '@/services/clipboard';
 
 interface AppearancePageProps {
   onBack: () => void;
@@ -201,11 +202,11 @@ export function AppearancePage({ onBack }: AppearancePageProps) {
   const copyActiveCode = async () => {
     const pack = activeId ? BUILT_IN_THEMES.find((t) => t.id === activeId) || userThemes.find((t) => t.id === activeId) : null;
     if (!pack) return;
-    try {
-      await navigator.clipboard.writeText(encodeThemeCode(pack));
+    const ok = await copyText(encodeThemeCode(pack));
+    if (ok) {
       toast({ title: '主题码已复制，发给朋友粘贴即可导入' });
-    } catch {
-      toast({ title: '复制失败', description: '浏览器剪贴板不可用' });
+    } else {
+      toast({ title: '复制失败', description: '浏览器剪贴板不可用，请改用导出文件' });
     }
   };
 

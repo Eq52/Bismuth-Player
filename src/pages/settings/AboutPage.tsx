@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { ArrowLeft, Info, Check, AlertCircle, RefreshCw, ExternalLink, Download, Github, Copy } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Markdown } from '@/components/Markdown';
+import { copyText } from '@/services/clipboard';
 
 interface AboutPageProps {
   onBack: () => void;
@@ -40,29 +41,9 @@ interface GithubRelease {
 
 type UpdateStatus = 'idle' | 'checking' | 'up-to-date' | 'update-available' | 'error';
 
-// 复制文本：优先剪贴板 API，失败回退到 execCommand
+// 复制文本（统一走 services/clipboard，含 file:// 下的 execCommand 兜底）
 async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    /* 落入下方兜底 */
-  }
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    return ok;
-  } catch {
-    return false;
-  }
+  return copyText(text);
 }
 
 export function AboutPage({ onBack }: AboutPageProps) {

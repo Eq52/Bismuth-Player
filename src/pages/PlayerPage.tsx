@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getVideoDetail, parsePlaySources, getCurrentSource, SourceDeletedError } from '@/services/api';
 import { usePlayerSettings, addPlayHistory, getPlayHistory, updatePlayHistoryProgress, clearAllPlayProgress, addWatchSeconds, recordPlay } from '@/services/storage';
-import { isDesktopMode, desktopMediaUrl } from '@/services/desktop';
+import { proxiedVideoUrl, proxiedImageUrl } from '@/services/mediaProxy';
 import { isDirectMediaUrl } from '@/services/net';
 import { usePlaySources } from '@/hooks/usePlaySources';
 import { usePreloadNext } from '@/hooks/usePreloadNext';
@@ -200,8 +200,8 @@ export function PlayerPage({ video, initialEpisode = 0, initialSourceIndex = 0, 
   // 即使用户全局选了内置模式（内置播放器无法播放 HTML 页面）。
   const directMedia = isDirectMediaUrl(currentPlayUrl);
   const useBuiltinPlayer = playerSettings.playerMode === 'builtin' && directMedia;
-  // 桌面版：内置代理以路径式包装媒体地址（m3u8 相对分片自动跟随代理；mp4 Range 透传）
-  const currentMediaUrl = isDesktopMode() ? desktopMediaUrl(currentPlayUrl) : currentPlayUrl;
+  // 视频流默认直连源站；「视频流走代理」开关打开后才包装为代理地址
+  const currentMediaUrl = directMedia ? proxiedVideoUrl(currentPlayUrl) : currentPlayUrl;
 
   // 当前历史条目身份（沿用 changeEpisode 的口径：条目标注源优先，兼容当前源）
   const activeSourceId = video.sourceId || getCurrentSource()?.id || '';
@@ -234,7 +234,7 @@ export function PlayerPage({ video, initialEpisode = 0, initialSourceIndex = 0, 
   const nextRawUrl = episodes[currentEpisode + 1]?.url;
   const nextEpisodeUrl =
     playerSettings.preloadNext && nextRawUrl && isDirectMediaUrl(nextRawUrl)
-      ? nextRawUrl
+      ? proxiedVideoUrl(nextRawUrl)
       : undefined;
   usePreloadNext(nextEpisodeUrl);
 
@@ -279,7 +279,7 @@ export function PlayerPage({ video, initialEpisode = 0, initialSourceIndex = 0, 
                 key={currentPlayUrl}
                 src={currentMediaUrl}
                 title={`${displayData.vod_name} - ${currentEp?.name || ''}`}
-                poster={displayData.vod_pic}
+                poster={displayData.vod_pic ? proxiedImageUrl(displayData.vod_pic) : undefined}
                 fillContainer
                 externalFullscreenRef={playerContainerRef}
                 autoResume={playerSettings.autoResume}

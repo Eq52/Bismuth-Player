@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [9.8.6] - 2026-12-31
+
+### ✨ New Features
+
+- ✨ **Media proxy switches** (`services/mediaProxy.ts`, storage keys `bismuth_video_proxy_enabled` / `bismuth_image_proxy_enabled`, both off by default) — two independent switches under "CORS 代理" decide whether video streams and images go through a proxy. Video: the play URL, next-episode preload and HLS requests (manifest + absolute segment / sub-playlist URLs rewritten in hls.js `xhrSetup`) are routed through the proxy. Image: covers/posters on cards, detail, favorites and history, the player cover and remote brand logos (wallpapers are CSS backgrounds, not subject to CORS, and stay direct). When on: desktop uses the built-in local proxy (path-style `/<url>`), web uses the first configured CORS proxy (query-style `?url=`) and only while "enable CORS proxy" is on; loopback/private hosts and non-http(s) URLs (`data:`, `blob:`, relative) always stay direct. Both flags are included in full backup/restore; older backups restore as off
+- ✨ **Standalone single-file build** (`npm run build:offline`, `scripts/build-offline.mjs`) — produces `dist-offline/Bismuth-<version>-standalone.html` with JS, CSS and icons inlined. Double-clicking the regular multi-file build over `file://` shows a blank page because browsers treat `<script type="module">` and `crossorigin` stylesheets as cross-origin requests when the document origin is `null`; a single HTML with no sub-resource requests sidesteps that. The offline variant enables `inlineDynamicImports` so hls.js is folded into the main bundle (no runtime chunk fetch); the normal `npm run build` keeps the split chunks. Only the build config branches, no source changes
+
+### 🔧 Changed
+
+- 🔧 Desktop-shell proxy scope narrowed to match the web build — only data requests (source API via `/?url=`, remote theme CSS) still go through the built-in local proxy. Video streams and images no longer do: `PlayerPage` stops wrapping the media URL with `desktopMediaUrl` unconditionally, and `SimPlayer`'s hls `xhrSetup` no longer rewrites every absolute segment URL to `/<url>` on its own (it now only rewrites when the video-stream proxy switch is on, via `rewriteStreamRequestUrl`). Everything media-related is opt-in through the two switches above. Loopback/LAN source URLs keep going through the built-in proxy on desktop (it runs on the same machine and can reach them; bypassing it left them to be blocked by CORS); on web they still bypass the public CORS proxy
+- 🔧 Desktop-shell detection is skipped under `file://` (`desktop.ts`) — a standalone page can never be the desktop shell, so the probe no longer fires a request the browser is bound to reject, keeping the console clean
+- 🔧 Clipboard writes go through a shared `copyText` helper (`services/clipboard.ts`) with an `execCommand` fallback; the appearance page's "copy theme code" no longer fails outright where the async clipboard API is unavailable, and both pages now share one implementation
+
 ## [9.8.5] - 2026-11-14
 
 ### ✨ New Features

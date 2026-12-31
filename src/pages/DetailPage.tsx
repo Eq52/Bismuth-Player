@@ -5,6 +5,7 @@ import { addPlayHistory, isFavorite, toggleFavorite } from '@/services/storage';
 import { usePlaySources } from '@/hooks/usePlaySources';
 import { SourceDeletedNotice } from '@/components/SourceDeletedNotice';
 import { cleanDescription } from '@/services/textClean';
+import { proxiedImageUrl } from '@/services/mediaProxy';
 import type { VideoItem } from '@/types';
 
 interface DetailPageProps {
@@ -160,7 +161,7 @@ export function DetailPage({ video, onBack, onPlay }: DetailPageProps) {
                     </div>
                   )}
                   <img
-                    src={displayData.vod_pic}
+                    src={proxiedImageUrl(displayData.vod_pic)}
                     alt={displayData.vod_name}
                     className={`w-full h-full object-cover transition-all duration-500 ${coverLoaded ? 'opacity-100' : 'opacity-0'}`}
                     onLoad={() => setCoverLoaded(true)}

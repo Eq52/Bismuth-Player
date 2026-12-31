@@ -6,6 +6,9 @@ export const PLAYER_SETTINGS_KEY = 'bismuth_player';
 export const CACHE_SETTINGS_KEY = 'bismuth_cache_settings';
 export const CORS_PROXY_LIST_KEY = 'bismuth_cors_proxy_list';
 export const CORS_PROXY_ENABLED_KEY = 'bismuth_cors_proxy_enabled';
+// 媒体代理开关（默认关闭）：分别控制视频流、图片是否经代理转发
+export const VIDEO_PROXY_ENABLED_KEY = 'bismuth_video_proxy_enabled';
+export const IMAGE_PROXY_ENABLED_KEY = 'bismuth_image_proxy_enabled';
 const DISCLAIMER_AGREED_KEY = 'bismuth_disclaimer_agreed';
 export const FAVORITES_KEY = 'bismuth_favorites';
 
@@ -291,6 +294,26 @@ export function setCorsProxyEnabled(enabled: boolean): void {
   notifyStorageChange();
 }
 
+// 视频流是否走代理（默认关闭：直连源站，与网页端原有行为一致）
+export function isVideoProxyEnabled(): boolean {
+  return localStorage.getItem(VIDEO_PROXY_ENABLED_KEY) === 'true';
+}
+
+export function setVideoProxyEnabled(enabled: boolean): void {
+  localStorage.setItem(VIDEO_PROXY_ENABLED_KEY, String(enabled));
+  notifyStorageChange();
+}
+
+// 图片（封面/海报/壁纸/Logo）是否走代理（默认关闭）
+export function isImageProxyEnabled(): boolean {
+  return localStorage.getItem(IMAGE_PROXY_ENABLED_KEY) === 'true';
+}
+
+export function setImageProxyEnabled(enabled: boolean): void {
+  localStorage.setItem(IMAGE_PROXY_ENABLED_KEY, String(enabled));
+  notifyStorageChange();
+}
+
 // 检查是否已同意免责声明
 export function isDisclaimerAgreed(): boolean {
   return localStorage.getItem(DISCLAIMER_AGREED_KEY) === 'true';
@@ -418,6 +441,18 @@ export const useCorsProxyEnabled = createStorageStore(
   CORS_PROXY_ENABLED_KEY,
   isCorsProxyEnabled,
   (enabled) => localStorage.setItem(CORS_PROXY_ENABLED_KEY, String(enabled)),
+).useValue;
+
+export const useVideoProxyEnabled = createStorageStore(
+  VIDEO_PROXY_ENABLED_KEY,
+  isVideoProxyEnabled,
+  (enabled) => localStorage.setItem(VIDEO_PROXY_ENABLED_KEY, String(enabled)),
+).useValue;
+
+export const useImageProxyEnabled = createStorageStore(
+  IMAGE_PROXY_ENABLED_KEY,
+  isImageProxyEnabled,
+  (enabled) => localStorage.setItem(IMAGE_PROXY_ENABLED_KEY, String(enabled)),
 ).useValue;
 
 // 历史/收藏为只读订阅（写入走 add/remove/clear 等专用函数）

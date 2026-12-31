@@ -18,6 +18,12 @@ let desktopInfo: DesktopInfo | null | undefined;
 // 保证后续所有 API 请求都能正确判断是否走内置代理。
 export async function detectDesktopMode(): Promise<boolean> {
   if (desktopInfo !== undefined) return !!desktopInfo;
+  // 离线单文件版（file:// 直开）不可能有桌面壳；直接判定非桌面，
+  // 省掉一次必然被浏览器按跨源拒绝的 fetch，控制台不再有 CORS 报错噪音。
+  if (typeof location !== 'undefined' && location.protocol === 'file:') {
+    desktopInfo = null;
+    return false;
+  }
   try {
     const res = await fetch('/__desktop_info', {
       headers: { Accept: 'application/json' },
@@ -52,6 +58,7 @@ export function desktopApiUrl(apiUrl: string): string {
 }
 
 // 媒体地址代理：路径式 /<目标URL>
+// 仅在「视频流走代理 / 图片走代理」开关打开时由 mediaProxy.ts 调用（默认关闭，直连源站）。
 // m3u8 播放清单内的相对分片地址会以代理 URL 为基解析（/目标同路径/seg0.ts），
 // 因此分片请求自动继续走内置代理；mp4 的 Range 请求也原样透传。
 export function desktopMediaUrl(url: string): string {

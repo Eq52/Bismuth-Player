@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Star, Play, Film } from 'lucide-react';
 import type { VideoItem } from '@/types';
+import { proxiedImageUrl } from '@/services/mediaProxy';
 
 // 优雅的SVG占位图 - 电影胶片风格
 const PLACEHOLDER_SVG = `data:image/svg+xml,${encodeURIComponent(`
@@ -79,8 +80,8 @@ export function VideoCard({ video, onClick }: VideoCardProps) {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            // 进入视口 300px 范围内才开始加载真实图片
-            (entry.target as HTMLImageElement).src = video.vod_pic!;
+            // 进入视口 300px 范围内才开始加载真实图片（「图片走代理」开启时改走代理地址）
+            (entry.target as HTMLImageElement).src = proxiedImageUrl(video.vod_pic!);
             observer.unobserve(entry.target);
           }
         }

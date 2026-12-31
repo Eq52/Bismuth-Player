@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Trash2, Play, Film, ArrowLeft, CloudOff, Settings2 } from 'lucide-react';
 import { usePlayHistory, clearPlayHistory, removePlayHistory, getHistoryLimit, setHistoryLimit } from '@/services/storage';
 import { getSources } from '@/services/api';
+import { proxiedImageUrl } from '@/services/mediaProxy';
 import type { PlayHistory, VideoItem } from '@/types';
 
 // 历史条数预设（用户可在历史页快速切换）
@@ -158,7 +159,7 @@ export function HistoryPage({ onVideoClick, onContinuePlay, onBack }: HistoryPag
                   className="w-24 aspect-[3/4] flex-shrink-0 cursor-pointer relative group"
                 >
                   <img
-                    src={item.vod_pic}
+                    src={proxiedImageUrl(item.vod_pic)}
                     alt={item.vod_name}
                     className="w-full h-full object-cover"
                     onError={(e) => {

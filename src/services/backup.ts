@@ -2,6 +2,7 @@
  * backup — 全量备份 / 恢复（第一期：localStorage 域，不含 IDB 主题资产与壁纸位图）
  *
  * 备份域：影视源 / 当前源 / 播放器设置 / 缓存设置 / CORS 代理列表与开关 /
+ *          媒体代理开关（视频流、图片）/
  *          历史条数上限 / 播放历史 / 收藏 / 观看统计。
  * 不纳入：缓存正文、免责声明同意态（恢复后重新确认一次即可）、IDB 内的主题包与壁纸。
  *
@@ -14,6 +15,7 @@ import {
   HISTORY_KEY, FAVORITES_KEY, WATCH_STATS_KEY,
   getPlayerSettings, savePlayerSettings, getCacheSettings, saveCacheSettings,
   getCorsProxyList, setCorsProxyList, isCorsProxyEnabled, setCorsProxyEnabled,
+  isVideoProxyEnabled, setVideoProxyEnabled, isImageProxyEnabled, setImageProxyEnabled,
   getHistoryLimit, setHistoryLimit, getPlayHistory, getFavorites, getWatchStats,
 } from './storage';
 import { CURRENT_SCHEMA_VERSION } from './migrate';
@@ -37,6 +39,8 @@ export interface BackupData {
   cacheSettings: CacheSettings;
   corsProxies: string[];
   corsProxyEnabled: boolean;
+  videoProxyEnabled: boolean;
+  imageProxyEnabled: boolean;
   historyLimit: number;
   history: PlayHistory[];
   favorites: FavoriteItem[];
@@ -134,6 +138,8 @@ function readData(): BackupData {
     cacheSettings: getCacheSettings(),
     corsProxies: getCorsProxyList(),
     corsProxyEnabled: isCorsProxyEnabled(),
+    videoProxyEnabled: isVideoProxyEnabled(),
+    imageProxyEnabled: isImageProxyEnabled(),
     historyLimit: getHistoryLimit(),
     history: getPlayHistory(),
     favorites: getFavorites(),
@@ -153,6 +159,8 @@ function writeCache(data: BackupData): void { saveCacheSettings(data.cacheSettin
 function writeCors(data: BackupData): void {
   setCorsProxyList(data.corsProxies);
   setCorsProxyEnabled(data.corsProxyEnabled);
+  setVideoProxyEnabled(data.videoProxyEnabled === true);
+  setImageProxyEnabled(data.imageProxyEnabled === true);
 }
 function writeLimit(data: BackupData): void { setHistoryLimit(data.historyLimit); }
 
@@ -306,6 +314,9 @@ export function parseBackupText(text: string): BackupPayload {
       cacheSettings: (data['cacheSettings'] as CacheSettings) ?? getCacheSettings(),
       corsProxies: asArray<string>(data['corsProxies']),
       corsProxyEnabled: data['corsProxyEnabled'] !== false,
+      // 旧备份没有这两个开关：按默认关闭处理
+      videoProxyEnabled: data['videoProxyEnabled'] === true,
+      imageProxyEnabled: data['imageProxyEnabled'] === true,
       historyLimit: Number.isInteger(data['historyLimit']) ? Number(data['historyLimit']) : getHistoryLimit(),
       history: asArray<PlayHistory>(data['history']),
       favorites: asArray<FavoriteItem>(data['favorites']),

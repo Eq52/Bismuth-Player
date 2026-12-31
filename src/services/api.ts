@@ -61,7 +61,10 @@ const CACHE_TTL = {
 };
 
 // 构建完整URL（根据设置决定是否添加代理）
-// 桌面版（Bismuth Desktop）：内置本地代理自动启用，免配置，一律走同源 /?url= 转发
+// 桌面版（Bismuth Desktop）：内置本地代理自动启用，免配置，数据接口走同源 /?url= 转发
+// （与网页端经 CORS 代理转发接口的范围一致；视频流与图片不在其中，由设置里的媒体代理开关单独控制）
+// 注意：桌面端的内置代理就在本机/内网，本机与内网源地址同样要经它转发（直连反而会被跨域拦），
+// 所以桌面端判断必须放在「本机/内网直连」之前；只有公网 CORS 代理才需要跳过本机/内网地址。
 function buildUrl(apiUrl: string, proxy?: string): string {
   if (isDesktopMode()) {
     return desktopApiUrl(apiUrl);

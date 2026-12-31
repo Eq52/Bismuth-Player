@@ -8,6 +8,7 @@
 /* eslint-disable react-refresh/only-export-components -- Context 模块需同时导出 Provider、hook 与配套组件，属标准 React 模式；该规则仅影响开发热更新，不影响生产 */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { proxiedImageUrl } from './mediaProxy';
 import {
   BUILT_IN_THEMES, applyThemePack, applyWallpaperStyle, clearThemeStyles, getActiveThemeId,
   setActiveThemeId, getDraft, setDraft as persistDraft, saveTheme, loadTheme,
@@ -208,7 +209,8 @@ export function WallpaperLayer() {
 export function BrandLogo({ iconClassName, fallback }: { iconClassName?: string; fallback?: React.ReactNode }) {
   const { logo, appName } = useTheme();
   if (logo) {
-    return <img src={logo} alt={appName} className={iconClassName || 'w-full h-full object-cover'} draggable={false} />;
+    // 远程 Logo 在「图片走代理」开启时改走代理（data URL 原样使用）
+    return <img src={proxiedImageUrl(logo)} alt={appName} className={iconClassName || 'w-full h-full object-cover'} draggable={false} />;
   }
   return <>{fallback ?? null}</>;
 }

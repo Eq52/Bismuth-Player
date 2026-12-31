@@ -3,7 +3,8 @@ import { ArrowLeft, Plus, Trash2, Database, RefreshCw, Shield, GripVertical } fr
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useCorsProxyList, useCorsProxyEnabled, setCorsProxyList, addCorsProxy, removeCorsProxy, setCorsProxyEnabled } from '@/services/storage';
+import { useCorsProxyList, useCorsProxyEnabled, setCorsProxyList, addCorsProxy, removeCorsProxy, setCorsProxyEnabled,
+  useVideoProxyEnabled, useImageProxyEnabled, setVideoProxyEnabled, setImageProxyEnabled } from '@/services/storage';
 import { isDesktopMode } from '@/services/desktop';
 import { toast } from '@/hooks/use-toast';
 
@@ -15,6 +16,8 @@ export function CorsProxyPage({ onBack }: CorsProxyPageProps) {
   // 订阅代理列表与开关：变更实时反映（P1#9）
   const corsProxies = useCorsProxyList();
   const corsProxyEnabled = useCorsProxyEnabled();
+  const videoProxyEnabled = useVideoProxyEnabled();
+  const imageProxyEnabled = useImageProxyEnabled();
   const [newProxyInput, setNewProxyInput] = useState('');
 
   // 添加代理
@@ -81,7 +84,7 @@ export function CorsProxyPage({ onBack }: CorsProxyPageProps) {
             <div className="mb-4 rounded-xl border border-green-500/20 bg-green-500/10 p-4">
               <p className="text-green-400 text-sm font-medium">桌面版已内置本地代理，免配置</p>
               <p className="text-gray-400 text-xs mt-1">
-                Bismuth Desktop 已在本机（127.0.0.1）启动内置 CORS 代理并自动启用：影视源接口与视频流均经本机转发，无需添加或修改下方任何代理设置。以下配置仅在浏览器网页版使用。
+                Bismuth Desktop 已在本机（127.0.0.1）启动内置 CORS 代理并自动启用：与网页端一致，只让影视源接口等数据请求经本机转发，视频流与图片默认直连源站。需要让视频流或图片也走代理时，打开下方「媒体代理」里的开关即可，无需添加或修改上面任何代理设置。上面的代理列表仅在浏览器网页版使用。
               </p>
             </div>
           )}
@@ -173,6 +176,44 @@ export function CorsProxyPage({ onBack }: CorsProxyPageProps) {
                 <Shield className="w-4 h-4 text-yellow-500 mt-0.5 flex-shrink-0" />
                 <p className="text-yellow-200/80 text-[11px] leading-relaxed">
                   已关闭 CORS 代理，将直接请求影视源 API。如果影视源服务器未配置允许跨域访问，请求将会失败。
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* 媒体代理：视频流 / 图片（默认关闭） */}
+          <div className="mt-4 bg-surface border border-white/5 rounded-xl p-4 space-y-4">
+            <div>
+              <p className="text-white text-sm">媒体代理</p>
+              <p className="text-gray-500 text-xs mt-1">
+                默认关闭，视频流与图片直接连接源站。打开后：桌面端走内置本地代理，网页端走上方「启用 CORS 代理」后的第一个代理。
+              </p>
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white text-sm">视频流走代理</p>
+                <p className="text-gray-500 text-xs">播放地址与 HLS 分片经代理转发，适合源站限制跨域或防盗链的情况</p>
+              </div>
+              <Switch
+                checked={videoProxyEnabled}
+                onCheckedChange={(checked) => setVideoProxyEnabled(checked)}
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white text-sm">图片走代理</p>
+                <p className="text-gray-500 text-xs">封面、海报与远程 Logo 经代理加载</p>
+              </div>
+              <Switch
+                checked={imageProxyEnabled}
+                onCheckedChange={(checked) => setImageProxyEnabled(checked)}
+              />
+            </div>
+            {!isDesktopMode() && !corsProxyEnabled && (videoProxyEnabled || imageProxyEnabled) && (
+              <div className="flex items-start gap-2 p-3 bg-yellow-500/10 border border-yellow-500/20 rounded-lg">
+                <Shield className="w-4 h-4 text-yellow-500 mt-0.5 flex-shrink-0" />
+                <p className="text-yellow-200/80 text-[11px] leading-relaxed">
+                  网页端已关闭「启用 CORS 代理」，媒体代理不会生效；要使用请先打开上面的开关。
                 </p>
               </div>
             )}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Trash2, Play, Heart, Film, CloudOff, ArrowLeft } from 'lucide-react';
 import { getFavorites, getPlayHistory, clearFavorites, removeFavorite } from '@/services/storage';
 import { getSources } from '@/services/api';
+import { proxiedImageUrl } from '@/services/mediaProxy';
 import type { FavoriteItem, PlayHistory, VideoItem } from '@/types';
 
 interface FavoritesPageProps {
@@ -123,7 +124,7 @@ export function FavoritesPage({ onVideoClick, onContinuePlay, onBack }: Favorite
                   className="w-24 aspect-[3/4] flex-shrink-0 cursor-pointer relative group"
                 >
                   <img
-                    src={item.vod_pic}
+                    src={proxiedImageUrl(item.vod_pic)}
                     alt={item.vod_name}
                     className="w-full h-full object-cover"
                     onError={(e) => {

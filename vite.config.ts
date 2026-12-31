@@ -5,6 +5,10 @@ import { defineConfig } from "vitest/config"
 import pkg from "./package.json"
 
 // https://vite.dev/config/
+// BISMUTH_OFFLINE=1：构建可双击打开的离线单文件版（所有资源内联、无跨文件请求，
+// 绕开 file:// 下 ES module / CSS 被浏览器按跨源拦截的限制）。日常构建不启用。
+const offline = process.env.BISMUTH_OFFLINE === '1'
+
 export default defineConfig({
   base: './',
   plugins: [
@@ -24,19 +28,27 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(process.env.BISMUTH_VERSION || pkg.version),
   },
   build: {
-    // hls chunk 独立按需加载约 522KB，属合理的按需内核；调高阈值消除该预期内警告，
-    // 同时仍能对意外的超大 chunk 保留报警
-    chunkSizeWarningLimit: 600,
+    // 离线版独自输出到 dist-offline，不覆盖线上部署产物
+    outDir: offline ? 'dist-offline' : 'dist',
+    // 离线单文件版会把 hls.js 一并并入主包（约 1.2MB），单独放阈值避免误报；
+    // 线上构建仍按 600 报警，hls chunk 独立按需加载约 522KB 属合理的按需内核
+    chunkSizeWarningLimit: offline ? 1600 : 600,
     rollupOptions: {
-      output: {
-        // 按依赖拆分 chunk:hls.js 体积最大且可独立缓存,react 运行时单独成块
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return undefined;
-          if (id.includes("node_modules/hls.js")) return "hls";
-          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
-          return "vendor";
-        },
-      },
+      output: offline
+        ? {
+            // 单文件版必须合并全部动态 import（hls.js 会被静态并入主包），
+            // 否则 file:// 下按相对路径再次取文件同样会被拦截。仅构建层生效，不改源码。
+            inlineDynamicImports: true,
+          }
+        : {
+            // 按依赖拆分 chunk:hls.js 体积最大且可独立缓存,react 运行时单独成块
+            manualChunks(id) {
+              if (!id.includes("node_modules")) return undefined;
+              if (id.includes("node_modules/hls.js")) return "hls";
+              if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return "react";
+              return "vendor";
+            },
+          },
     },
   },
   test: {

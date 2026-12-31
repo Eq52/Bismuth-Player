@@ -18,7 +18,7 @@
 <div align="center"> <p>一款精心设计的Web端影视播放应用，支持自定义影视源、优雅的动画效果和完善的缓存机制</p> </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/version-V9.8.5-purple?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-V9.8.6-purple?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-5.9-blue?style=for-the-badge&logo=typescript" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-7-blue?style=for-the-badge&logo=vite" alt="Vite">
@@ -170,6 +170,14 @@ npm run build
 bun run build
 ```
 
+### 构建离线单文件版（可选）
+```bash
+npm run build:offline
+```
+产出 `dist-offline/Bismuth-<版本>-standalone.html`，JS、CSS、图标全部内联在一个 HTML 里，双击即可在浏览器直接打开使用（不依赖本地服务）。
+
+普通 `npm run build` 的产物是多文件的，`file://` 直接打开会被浏览器按跨源拦截（ES module 脚本与 CSS 都加载不了），只在 Web 服务器或 `npm run preview` 下可用。
+
 ### 预览构建结果
 ```bash
 npm run preview
@@ -194,6 +202,8 @@ bun run preview
 
 ### CORS代理
 如果遇到跨域问题，可以在设置中配置CORS代理地址。也可以完全关闭CORS代理，直接请求影视源API。
+
+同一页面另有「视频流走代理」「图片走代理」两个开关，默认关闭：视频流与图片直接连接源站；打开后桌面端走内置本地代理，网页端走代理列表中的第一个 CORS 代理。
 
 ### 缓存管理
 - 启用/禁用API缓存
@@ -267,6 +277,12 @@ Bismuth-Player/
 ## 🎯 版本更新
 
 > 完整更新日志: [CHANGELOG.md](CHANGELOG.md)
+
+### V9.8.6
+- ✨ CORS 代理页新增「视频流走代理」「图片走代理」两个开关（默认关闭）：视频流与图片默认直连，需要时再让它们走代理
+- 🔧 桌面端只代理影视源接口，视频流与图片不再强制经本机代理
+- ✨ 新增离线单文件构建（`npm run build:offline`）：产出一个 HTML，双击即可打开
+- 🔧 剪贴板复制改为统一实现，异步剪贴板不可用时会自动回退
 
 ### V9.8.5
 - ✨ 支持苹果 CMS 的 RSS XML 源（`/at/xml/`）：列表、详情、分类与 JSON 一样解析

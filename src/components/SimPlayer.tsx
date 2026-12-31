@@ -10,7 +10,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type HlsType from 'hls.js';
 import { toast } from '@/hooks/use-toast';
 import { usePlayerGestures } from '@/hooks/usePlayerGestures';
-import { isDesktopMode } from '@/services/desktop';
+import { isVideoProxyEnabled } from '@/services/storage';
+import { rewriteStreamRequestUrl } from '@/services/mediaProxy';
 import {
   Play,
   Pause,
@@ -203,15 +204,13 @@ export default function SimPlayer({ src, title, poster, fillContainer, externalF
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: true,
-        xhrSetup: withCORS || isDesktopMode()
+        xhrSetup: withCORS || isVideoProxyEnabled()
           ? (xhr, url) => {
               xhr.withCredentials = false;
-              // 桌面版：播放清单里的跨源绝对地址（分片/子清单）也强制走内置本地代理。
+              // 「视频流走代理」开启时，播放清单里的跨源绝对地址（分片/子清单）也改写到代理上；
               // 在 xhrSetup 里自行 open 即可改写请求地址（hls.js 检测到已 open 会跳过自身的 open）。
-              if (isDesktopMode() && url && /^https?:\/\//i.test(url)
-                  && !url.startsWith(`${window.location.origin}/`)) {
-                xhr.open('GET', `/${url}`, true);
-              }
+              const proxied = rewriteStreamRequestUrl(url);
+              if (proxied) xhr.open('GET', proxied, true);
             }
           : undefined,
       });

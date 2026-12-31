@@ -16,7 +16,7 @@ English｜[简体中文](README-zh.md)
 <div align="center"> <p>A meticulously designed web-based video streaming application featuring customizable video sources, elegant animations, and a robust caching mechanism</p> </div>
 
 <div align="center">
-  <img src="https://img.shields.io/badge/version-V9.8.5-purple?style=for-the-badge" alt="Version">
+  <img src="https://img.shields.io/badge/version-V9.8.6-purple?style=for-the-badge" alt="Version">
   <img src="https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react" alt="React">
   <img src="https://img.shields.io/badge/TypeScript-5.9-blue?style=for-the-badge&logo=typescript" alt="TypeScript">
   <img src="https://img.shields.io/badge/Vite-7-blue?style=for-the-badge&logo=vite" alt="Vite">
@@ -167,6 +167,14 @@ npm run build
 bun run build
 ```
 
+### Build a Standalone Single-File Version (optional)
+```bash
+npm run build:offline
+```
+Outputs `dist-offline/Bismuth-<version>-standalone.html` with JS, CSS and icons all inlined, so it can be opened straight from disk by double-clicking — no local server needed.
+
+The regular `npm run build` output is multi-file and cannot be opened over `file://` (the browser blocks ES module scripts and stylesheets as cross-origin requests); it needs a web server or `npm run preview`.
+
 ### Preview Build
 ```bash
 npm run preview
@@ -191,6 +199,8 @@ Custom player addresses can be configured in the settings page, supporting any p
 
 ### CORS Proxy
 If you encounter CORS issues, you can configure a CORS proxy address in the settings. You can also disable the CORS proxy entirely to request sources directly.
+
+The same page has two more switches, "Proxy video streams" and "Proxy images", both off by default: video streams and images connect directly to the source; turn them on to route them through the built-in local proxy on desktop or the first CORS proxy on web.
 
 ### Cache Management
 - Enable/Disable API caching
@@ -264,6 +274,12 @@ Bismuth-Player/
 ## 🎯 Version Updates
 
 > Full changelog: [CHANGELOG.md](CHANGELOG.md)
+
+### V9.8.6
+- ✨ Two new switches under CORS proxy — "Proxy video streams" and "Proxy images" (off by default): video streams and images connect directly and only go through a proxy when switched on
+- 🔧 Desktop now only proxies source API requests; video streams and images are no longer forced through the local proxy
+- ✨ Offline single-file build (`npm run build:offline`): outputs one HTML you can open by double-clicking
+- 🔧 Clipboard copy now uses one shared implementation with a fallback when the async clipboard API is unavailable
 
 ### V9.8.5
 - ✨ Supports Apple-CMS RSS XML sources (`/at/xml/`): lists, details and categories parse the same as JSON
